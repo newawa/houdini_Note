@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Houdini · 11.27 学习小笔记</title>
+<style>
+:root{color-scheme:dark;--bg:#101411;--panel:#1a211c;--muted:#a5b1a6;--text:#ecf2e9;--accent:#c6e58a;--line:#344036}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#26332a 0,transparent 38%),var(--bg);color:var(--text);font-family:"Microsoft YaHei",system-ui,sans-serif;line-height:1.8}main{max-width:880px;margin:auto;padding:64px 24px 72px}header{margin-bottom:35px}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:.2em;font-weight:700}h1{font-size:clamp(30px,6vw,50px);line-height:1.2;letter-spacing:-.04em;margin:12px 0}header p{color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:21px 23px}.num{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.12em}h2{font-size:17px;margin:5px 0 9px}p{font-size:14px;margin:0;color:#cbd5ca}code{font-family:Consolas,monospace;color:#d8eca7;background:#273329;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}.wide{grid-column:1/-1}.next{margin-top:20px;padding:20px 23px;border-left:3px solid var(--accent);background:#202b21;border-radius:0 12px 12px 0}.next strong{color:var(--accent)}footer{color:#849287;font-size:12px;margin-top:30px}@media(max-width:600px){main{padding:42px 18px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">HOUDINI NOTES / 2026.11.27</div><h1>今天搞明白了什么</h1><p>粒子、Pyro 与几个容易混淆的地方</p></header>
+<div class="grid">
+<article class="card"><span class="num">01 / POP</span><h2>脉冲 vs 持续发射</h2><p>Impulse 按批发射，持续为 1 会反复触发；Const 按每秒数量发射。<code>$F % 33 == 0</code> 在第 33、66、99…帧触发。</p></article>
+<article class="card"><span class="num">02 / POP</span><h2>Velocity Variance</h2><p>给新生粒子的初始速度增加随机差异，后续运动仍会受力场影响。</p></article>
+<article class="card"><span class="num">03 / PYRO</span><h2>粒子怎么变成烟</h2><p>POP 粒子 → Pyro Source → Rasterize → Pyro Solver。Rasterize 将点属性分布到体素；源体积和求解分辨率需分别设置。</p></article>
+<article class="card"><span class="num">04 / SOURCE</span><h2>Pyro Source vs Wrangle</h2><p>相同名称、类型和值的属性，下游读取含义相同。前者便于准备供源，后者便于自定义。</p></article>
+<article class="card"><span class="num">05 / SOURCE</span><h2>Particle Separation 与 pscale</h2><p>Keep Input 不改变原有粒子数量；没有 <code>pscale</code> 时，间距参与计算影响范围。已有属性或后续 Wrangle 赋值会影响最终结果。</p></article>
+<article class="card"><span class="num">06 / FIRE</span><h2>fuel 与 burn</h2><p><code>fuel</code> 是可燃物储量，<code>burn</code> 是当前燃烧量。创建 fuel 不会自动产生 burn，要看后续流程。</p></article>
+<article class="card wide"><span class="num">07 / WRANGLE</span><h2>让供源随寿命减弱</h2><p>在粒子模拟后的 Point Wrangle 中：<br><code>@density *= 1 - clamp(@age / max(@life, 0.001), 0, 1);</code><br><code>burn</code> 同理；供源减弱不等于已有烟雾立即消失。</p></article>
+<article class="card wide"><span class="num">08 / PERFORMANCE</span><h2>Dense、Sparse 与 GPU</h2><p>Dense 计算整个容器；Sparse 主要计算活跃区域。当前场景 Dense + OpenCL 播放约快了三分之一，最终缓存速度还需同分辨率比较。</p></article>
+</div><div class="next"><strong>下次继续验证</strong><p>粒子速度 <code>v</code> 如何传给 Pyro 的 <code>vel</code>；检查 <code>@pscale = 0.2</code> 是否覆盖了预期设置。</p></div><footer>学习环境：Houdini FX 20.5.684</footer>
+</main></body></html>
