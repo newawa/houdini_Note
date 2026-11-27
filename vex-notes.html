@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEX 工作笔记</title>
+<style>
+:root{color-scheme:dark;--bg:#111519;--panel:#191e23;--line:#30383e;--text:#e8edf0;--muted:#9aa8ae;--accent:#a9d9bd;--code:#111619}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif}a{color:inherit;text-decoration:none}.layout{max-width:1320px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}aside{position:sticky;top:0;height:100vh;padding:45px 22px 30px 30px;border-right:1px solid var(--line)}.brand{font-size:13px;letter-spacing:.15em;color:var(--accent);font-weight:700}.side-title{margin:9px 0 32px;font-size:20px;font-weight:650}.nav-label{font-size:12px;color:#71818a;margin:20px 0 8px}nav a{display:block;color:var(--muted);padding:7px 11px;border-radius:7px}nav a:hover,nav a:focus-visible{background:var(--panel);color:var(--text)}main{max-width:920px;padding:70px 64px 100px}.eyebrow{font-size:12px;letter-spacing:.13em;color:var(--accent)}h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.04em;line-height:1.2;margin:12px 0 12px}header p{color:var(--muted);margin:0;max-width:650px}section{padding-top:66px}section h2{font-size:25px;letter-spacing:-.02em;margin:0 0 7px}.intro{color:var(--muted);margin:0 0 22px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:20px 22px;min-width:0}.card h3{font-size:16px;margin:0 0 8px}.card p{color:var(--muted);margin:7px 0}.card p:last-child{margin-bottom:0}code{font-family:Consolas,"Cascadia Code",monospace;font-size:.9em;color:#c6e8d2}pre{overflow:auto;background:var(--code);border:1px solid #2b3439;border-radius:8px;padding:16px;margin:14px 0 0;line-height:1.65;font-size:13px}pre code{color:#d1ded7}.full{grid-column:1/-1}.tag{display:inline-block;color:var(--accent);font-size:12px;letter-spacing:.03em;margin-bottom:7px}.notice{border-left:2px solid #8fb5a0;padding:0 0 0 14px;color:var(--muted);margin-top:18px}details{margin-top:16px;border-top:1px solid var(--line);padding-top:13px}summary{cursor:pointer;color:var(--accent);font-size:14px}ul{padding-left:20px;color:var(--muted);margin:8px 0}li{margin:5px 0}.footer{margin-top:70px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:#78888f}@media(max-width:760px){.layout{display:block}aside{position:static;height:auto;padding:22px 22px 12px;border-right:0;border-bottom:1px solid var(--line)}.side-title{margin:5px 0 12px}.nav-label{display:none}nav{display:flex;flex-wrap:wrap;gap:2px}nav a{padding:5px 8px;font-size:13px}main{padding:42px 22px 70px}section{padding-top:48px}.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside><div class="brand">HOUDINI / VEX</div><div class="side-title">工作笔记</div><div class="nav-label">主题导航</div><nav aria-label="主题导航"><a href="#functions">01 · 常用函数</a><a href="#attract">02 · 随机吸附</a><a href="#pyro">03 · Pyro</a><a href="#vellum">04 · Vellum</a><a href="#examples">05 · 实用小例子</a></nav></aside>
+<main>
+<header><div class="eyebrow">PERSONAL FIELD NOTES</div><h1>VEX 工作笔记</h1><p>用工作里的问题记函数：先看作用，再看代码，随用随查。</p></header>
+<section id="functions"><h2>01 / 常用函数</h2><p class="intro">控制数值范围与柔和衰减，是很多效果的基础。</p><div class="grid">
+<article class="card"><span class="tag">数值范围</span><h3>max · min · clamp</h3><p><code>max(a, b)</code> 取较大值；<code>min(a, b)</code> 取较小值。<code>clamp</code> 将数值限制在区间内。</p><pre><code>max(value, 0);       // 最小为 0
+min(value, 1);       // 最大为 1
+clamp(value, 0, 1);  // 限制在 0～1</code></pre></article>
+<article class="card"><span class="tag">软遮罩</span><h3>smooth</h3><p><code>smooth(起点, 终点, 当前值)</code> 返回 0～1 的平滑渐变，两端较缓，中间较快。</p><pre><code>float mask = 1.0 - smooth(0.0, radius, dist);
+// 近处为 1，远处为 0</code></pre></article>
+<article class="card full"><span class="tag">快速索引</span><h3>按用途记函数</h3><p>随机：<code>rand</code>、<code>fit01</code>　·　距离方向：<code>distance</code>、<code>length</code>、<code>normalize</code></p><p>查找：<code>nearpoint</code>、<code>point</code>、<code>minpos</code>　·　参数：<code>chf</code>、<code>chi</code>、<code>chv</code></p></article></div></section>
+<section id="attract"><h2>02 / 随机吸附</h2><p class="intro">按比例选择点，让它们在 XZ 平面吸向目标表面。</p><article class="card"><span class="tag">SOP · Attribute Wrangle · Points</span><h3>基于最近表面的吸附</h3><p>输入 0：待处理点；输入 1：目标表面。<code>cc</code> 是点上的影响半径。</p><pre><code>float radius = f@cc;
+float strength = clamp(chf("strength"), 0.0, 1.0);
+float percentage = clamp(chf("percentage"), 0.0, 1.0);
+int seed = chi("seed");
+
+if (rand(@ptnum + seed * 12345) &lt; percentage)
+{
+    vector surfacePos = minpos(1, @P);
+    vector offset = surfacePos - @P;
+    offset.y = 0;
+    float dist = length(offset);
+    float weight = 1.0 - smooth(0.0, max(radius, 0.0001), dist);
+    @P += offset * weight * strength;
+}</code></pre><p class="notice">先按三维距离找最近表面，再去除 Y 偏移。若一个小球由多个点组成，应用共享的稳定 piece ID 随机筛选。</p><details><summary>点云方案和性能</summary><p><code>pcopen()</code> 找到的是附近的点，<code>minpos()</code> 找到的是表面位置，画面可能不同。点密度与搜索半径都会影响结果和性能；用 Performance Monitor 在实际场景中对比。</p></details></article></section>
+<section id="pyro"><h2>03 / Pyro</h2><p class="intro">控制发射源、模拟中的场，以及模拟后的体积。</p><div class="grid"><article class="card"><span class="tag">模拟前</span><h3>控制发射源</h3><p>写入密度、温度、速度等属性，控制烟火从哪里发出以及喷射方向。</p></article><article class="card"><span class="tag">模拟中</span><h3>修改体积场</h3><p>修改速度、密度等场，制作局部风、旋转、扰动和衰减。</p></article><article class="card full"><span class="tag">示例 · 局部旋转速度</span><h3>给速度场添加旋转</h3><pre><code>vector center = chv("center");
+float strength = chf("strength");
+float radius = max(chf("radius"), 0.0001);
+vector offset = @P - center;
+offset.y = 0.0;
+float dist = length(offset);
+
+if (dist &gt; 0.0001 &amp;&amp; dist &lt; radius)
+{
+    vector tangent = normalize(cross({0, 1, 0}, offset));
+    float mask = 1.0 - smooth(0.0, radius, dist);
+    v@vel += tangent * strength * mask * @TimeInc;
+}</code></pre><p class="notice">需在求解过程中正确绑定可读写的速度场；具体插入位置和绑定取决于工作流。代码不会生成烟雾，中心和位置需在同一坐标空间。</p></article></div></section>
+<section id="vellum"><h2>04 / Vellum</h2><p class="intro">控制几何点、约束，以及模拟中的运动。</p><div class="grid"><article class="card"><span class="tag">属性与约束</span><h3>在局部做变化</h3><p>控制质量、初速度、固定范围，以及约束的刚度、收缩或断裂条件。</p></article><article class="card"><span class="tag">模拟中</span><h3>让点向目标移动</h3><p>通过修改速度施加影响；约束和碰撞继续参与模拟。</p></article><article class="card full"><span class="tag">示例 · 随机吸引</span><h3>对选中的点增加目标方向速度</h3><p>在求解流程中对模拟点运行 POP Wrangle，目标几何绑定到第二输入。</p><pre><code>float radius = max(chf("radius"), 0.0001);
+float strength = chf("strength");
+float percentage = clamp(chf("percentage"), 0.0, 1.0);
+int seed = chi("seed");
+
+if (rand(@ptnum + seed * 12345) &lt; percentage)
+{
+    vector offset = minpos(1, @P) - @P;
+    float dist = length(offset);
+    if (dist &gt; 0.0001 &amp;&amp; dist &lt; radius)
+    {
+        float weight = 1.0 - smooth(0.0, radius, dist);
+        v@v += (offset / dist) * strength * weight * @TimeInc;
+    }
+}</code></pre><p class="notice">持续加速可能冲过目标或振荡；稳定贴合可考虑阻尼或附着约束。整球筛选时使用共享 piece ID。</p></article></div></section>
+<section id="examples"><h2>05 / 实用小例子</h2><p class="intro">以下代码用于 SOP Attribute Wrangle，Run Over 设为 Points。</p><div class="grid"><article class="card"><span class="tag">随机</span><h3>点的随机错位</h3><pre><code>float r = rand(@ptnum + chi("seed"));
+@P.y += fit01(r, -1.0, 1.0) * chf("height");</code></pre><p>连续网格会逐点变形；整体碎片移动需按 piece 控制。</p></article><article class="card"><span class="tag">复制</span><h3>随机大小</h3><pre><code>float r = rand(@ptnum + chi("seed") * 12345);
+f@pscale = fit01(r, chf("min_scale"), chf("max_scale"));</code></pre><p>放在 Copy to Points 之前。将 <code>r</code> 改为 <code>r * r</code>，结果偏向较小尺寸。</p></article><article class="card full"><span class="tag">遮罩</span><h3>距离控制局部鼓起</h3><pre><code>vector center = chv("center");
+float radius = max(chf("radius"), 0.0001);
+float mask = 1.0 - smooth(0.0, radius, distance(@P, center));
+@P.y += mask * chf("height");
+@Cd = set(mask, mask, mask);</code></pre><p>白色区域影响最大，黑色区域不受影响；颜色可用来检查遮罩。</p></article></div><p class="notice">代码中的 <code>chf</code>、<code>chi</code> 和 <code>chv</code> 参数可通过 Wrangle 上的 Create Spare Parameters 创建。</p></section>
+<div class="footer">VEX 工作笔记 · 根据实际节点上下文和画面调整参数</div>
+</main></div></body></html>
